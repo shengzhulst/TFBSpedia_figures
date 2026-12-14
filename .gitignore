@@ -1,0 +1,5 @@
+*.log
+Rplots.pdf
+.Rhistory
+.RData
+run_status.txt
