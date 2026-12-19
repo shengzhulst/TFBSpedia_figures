@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Collect the final figures after revision and build one summary PDF (one figure per page, figure name on top).
-Also writes two manuscript PDFs (main figures, supplementary figures), one figure per US Letter page.
+Also writes two manuscript PDFs with the same native pages: main figures only and supplementary figures only.
 Output: /data/shiting/paper_stuff/TFBS_database_tables_figures/figures/all_final_after_revision/"""
 import glob, os, shutil, subprocess, sys
 
@@ -39,34 +39,16 @@ for f in FIGURES:
          % (size, h + (HEADER - size * 0.7) / 2, name), '-f', FIG + f + '.pdf'])
     pages.append(page)
     print('%-24s %5.1f x %5.1f in' % (name, w / 72, h / 72))
-run([GS, '-q', '-dNOPAUSE', '-dBATCH', '-sDEVICE=pdfwrite', '-dCompatibilityLevel=1.5', '-dAutoRotatePages=/None',
-     '-sOutputFile=' + OUT + 'All_figures_after_revision_summary.pdf'] + pages)
+##the same native pages (page = figure size + name strip), all figures, main figures only, supplementary figures only
+SETS = {'All_figures_after_revision_summary.pdf': pages,
+        'All_main_figures_manuscript.pdf': [p for f, p in zip(FIGURES, pages) if not f.startswith('FigureS')],
+        'All_supplementary_figures_manuscript.pdf': [p for f, p in zip(FIGURES, pages) if f.startswith('FigureS')]}
+for out, sel in SETS.items():
+    run([GS, '-q', '-dNOPAUSE', '-dBATCH', '-sDEVICE=pdfwrite', '-dCompatibilityLevel=1.5', '-dAutoRotatePages=/None',
+         '-sOutputFile=' + OUT + out] + sel)
+    print('%s (%d pages)' % (OUT + out, len(sel)))
 for p in pages:
     os.remove(p)
 
-
-def manuscript_pdf(figures, out):
-    """One figure per US Letter page, scaled to fit inside the margins, figure name on top."""
-    PW, PH, MARGIN, HEAD, SIZE = 612, 792, 36, 34, 14
-    pages = []
-    for f in figures:
-        w, h = page_size(FIG + f + '.pdf')
-        name = 'Supplementary Figure ' + f[6:] if f.startswith('FigureS') else f.replace('Figure', 'Figure ', 1)
-        sc = min((PW - 2 * MARGIN) / w, (PH - 2 * MARGIN - HEAD) / h)
-        page = OUT + '.letter_' + f + '.pdf'
-        run([GS, '-q', '-dNOPAUSE', '-dBATCH', '-sDEVICE=pdfwrite', '-dCompatibilityLevel=1.5', '-dAutoRotatePages=/None',
-             '-dDEVICEWIDTHPOINTS=%d' % PW, '-dDEVICEHEIGHTPOINTS=%d' % PH, '-dFIXEDMEDIA', '-sOutputFile=' + page,
-             '-c', '<</BeginPage {pop %s %s translate %s %s scale} /EndPage {exch pop 2 lt {gsave initmatrix /Helvetica-Bold findfont %d scalefont setfont 0 setgray %d %d moveto (%s) show grestore true} {false} ifelse}>> setpagedevice'
-             % ((PW - sc * w) / 2, PH - MARGIN - HEAD - sc * h, sc, sc, SIZE, MARGIN, PH - MARGIN - SIZE, name), '-f', FIG + f + '.pdf'])
-        pages.append(page)
-    run([GS, '-q', '-dNOPAUSE', '-dBATCH', '-sDEVICE=pdfwrite', '-dCompatibilityLevel=1.5', '-dAutoRotatePages=/None', '-sOutputFile=' + out] + pages)
-    for p in pages:
-        os.remove(p)
-    print('manuscript:', out, '(%d pages)' % len(pages))
-
-
-manuscript_pdf([f for f in FIGURES if not f.startswith('FigureS')], OUT + 'All_main_figures_manuscript.pdf')
-manuscript_pdf([f for f in FIGURES if f.startswith('FigureS')], OUT + 'All_supplementary_figures_manuscript.pdf')
 for f in sorted(glob.glob(CODE + 'Figure*.R')) + [CODE + 'All_figures_summary.py']:
     shutil.copy2(f, OUT + 'code/')
-print('summary:', OUT + 'All_figures_after_revision_summary.pdf', '(%d pages)' % len(pages))

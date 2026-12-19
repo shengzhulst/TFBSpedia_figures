@@ -18,7 +18,7 @@ Each script builds every panel of one figure, saves the panels and the combined 
 | `FigureS3.R` | Supplementary Figure S3 | A–E: mm10 regulatory elements, histone modifications, TE, cCREs and ENCODE blacklist |
 | `FigureS4.R` | Supplementary Figure S4 | A, B: distribution of the confidence score and the importance score with the suggested thresholds. C: overlap of the regions passing the two thresholds |
 | `FigureS5.R` | Supplementary Figure S5 | A–D: TFBSpedia regions supported by a single assay or shared between assays |
-| `All_figures_summary.py` | All | Collects the final figures and builds one summary PDF with one figure per page, plus two manuscript PDFs (main figures, supplementary figures) on US Letter pages |
+| `All_figures_summary.py` | All | Collects the final figures and builds one summary PDF with one figure per page, plus two manuscript PDFs with the same pages (main figures only, supplementary figures only) |
 
 ## Requirements
 
