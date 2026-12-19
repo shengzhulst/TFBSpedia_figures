@@ -8,16 +8,16 @@ DATA <- '/home/shitingl/code_part/Rscript_all/methyenrich_TFBSdatabase/TFBS_data
 MID  <- '/nfs/value/data1/shiting/methy_enrich_chip_WGBS_preprocessing/regional_analysis_results/middle_reference_files/'
 
 TILE <- 100
-assay <- c(Unibind = 'ChIP', UM = 'ChIP+ATAC', Factorbook = 'ChIP+DNase', ENCODE_footprint = 'DNase', RegulomeDB = 'DNase+ATAC')
+assay <- c(UniBind = 'ChIP', UM = 'ChIP+ATAC', Factorbook = 'ChIP+DNase', ENCODE_footprint = 'DNase', RegulomeDB = 'DNase+ATAC')
 
 ##all TFBS regions of each database
 database_files <- list(
   hg38 = list(Factorbook = c('factorbook_chipseq_hg38_all_TFBS_sorted.rds', 'factorbook_rDHS_hg38_all_TFBS_sorted.rds'),
-              Unibind = 'unibind_hg38_all_TFBS_gr.rds',
+              UniBind = 'unibind_hg38_all_TFBS_gr.rds',
               UM = 'UM_hg38_TFBS.rds',
               ENCODE_footprint = 'final_encode_footprint_hg38_all_TFBS_gr.rds',
               RegulomeDB = c('Regulome_DB_DNase_seq_GR_list.rds', 'Regulome_DB_ATAC_seq_GR_list.rds')),
-  mm10 = list(Unibind = 'unibind_mm10_all_TFBS_gr.rds',
+  mm10 = list(UniBind = 'unibind_mm10_all_TFBS_gr.rds',
               UM = 'UM_mm10_TFBS.rds'))
 
 save_data <- function(d, panel, name) {

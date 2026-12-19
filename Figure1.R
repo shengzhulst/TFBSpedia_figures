@@ -130,7 +130,7 @@ Fig1A_coverage[, `:=`(bin = seq_len(.N), xmin = x0 + 8.75 * (seq_len(.N) - 1), f
 Fig1A_label <- data.table(
   x = c(148, 151, 149, 151, 152, 347, 347, 347, 1068, 1068, 1068, 1386, 1406, 1404),
   y = c(222, 258, 295, 347, 383, 448, 485, 521, 449, 486, 523, 154, 255, 362),
-  label = c('ATAC-seq', 'cell lines from', 'ENCODE', 'ChIP-seq', 'Cistrome', 'PWM', 'Jaspar, Hocomoco, MEME-chip,', 'Homer2',
+  label = c('ATAC-seq', 'cell lines from', 'ENCODE', 'ChIP-seq', 'Cistrome', 'PWM', 'JASPAR, Hocomoco, MEME-chip,', 'Homer2',
             'Prediction Software', 'ATAC-seq:  TOBIAS', 'ChIP-seq: FIMO, Homer2', 'Tn5', 'Nucleosome', 'Transcription\nFactor'),
   colour = c('red', 'black', 'black', 'red', 'black', 'red', 'black', 'black', 'red', 'black', 'black', 'black', 'black', 'black'))
 Fig1A_motif <- matrix(c(0.50, 0.10, 0.30, 0.10,  0.05, 0.05, 0.85, 0.05,  0.45, 0.10, 0.35, 0.10,  0.92, 0.02, 0.04, 0.02,  0.03, 0.93, 0.02, 0.02,

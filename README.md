@@ -14,9 +14,9 @@ Each script builds every panel of one figure, saves the panels and the combined 
 | `Figure3.R` | Figure 3 | A–D: radar, scaled radar and rank sum of the Dice coefficient, biological coverage, functional recall and odds ratio |
 | `Figure4.R` | Figure 4 | A, B: importance score by confidence score and by number of cells or tissues. C: query of TFBSpedia. D: data integrated in TFBSpedia. E: TF sites around rs339331. F: TFBSpedia region on rs72725854. G: scores of ClinVar non-coding pathogenic and benign variants |
 | `FigureS1.R` | Supplementary Figure S1 | A: UM filtering steps. B, C: number of TFBSs per TF-cell line pair, FIMO vs Homer2 and FIMO vs TOBIAS. D: coverage similarity of TF-cell line pairs. E–G: UM sites and the DHS Index |
-| `FigureS2.R` | Supplementary Figure S2 | A–C: hg38 evaluation region coverage, TFBS database coverage and region length. D–F: the same for mm10. G–I: Union TFBSpedia length and enrichment in SEdb super-enhancers |
+| `FigureS2.R` | Supplementary Figure S2 | A–C: hg38 evaluation region coverage, TFBS database coverage and region length. D–F: the same for mm10. G–I: Union TFBSpedia length and enrichment of the longest 25% and shortest 75% of regions in SEdb super-enhancers |
 | `FigureS3.R` | Supplementary Figure S3 | A–E: mm10 regulatory elements, histone modifications, TE, cCREs and ENCODE blacklist |
-| `FigureS4.R` | Supplementary Figure S4 | A, B: distribution of the confidence score and the importance score with the suggested thresholds |
+| `FigureS4.R` | Supplementary Figure S4 | A, B: distribution of the confidence score and the importance score with the suggested thresholds. C: overlap of the regions passing the two thresholds |
 | `FigureS5.R` | Supplementary Figure S5 | A–D: TFBSpedia regions supported by a single assay or shared between assays |
 | `All_figures_summary.py` | All | Collects the final figures and builds one summary PDF with one figure per page |
 

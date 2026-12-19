@@ -12,9 +12,9 @@ TAB  <- '/nfs/value/data1/shiting/paper_stuff/methyenrich_tables_figures/temp_ta
 ENR  <- '/nfs/value/data1/shiting/methy_enrich_chip_WGBS_preprocessing/TFBSpedia_add_on/enrichment_score/'
 
 col_db   <- c(ENCODE_footprint = '#ACD793', Factorbook = '#FEFFD2', Intersection = '#0D92F4', RegulomeDB = '#5E9F5F',
-              UM = '#FF7D29', Unibind = '#FFC96F', Union = '#8B5DFF')
+              UM = '#FF7D29', UniBind = '#FFC96F', Union = '#8B5DFF')
 db_name  <- c(conserve = 'Intersection', ENCODE_footprint = 'ENCODE_footprint', factorbook = 'Factorbook', regulomeDB = 'RegulomeDB',
-              UM = 'UM', Unibind = 'Unibind', Union = 'Union')
+              UM = 'UM', Unibind = 'UniBind', Union = 'Union')
 col_anno <- c(long = '#93c47d', short = '#f6b26b', anomalous = '#ff3e3e', title = '#e91e63')
 col_bl   <- c('% of ENCODE blacklist overlapped' = '#f6b26a', '% of TFBS overlapped' = '#ff3e3e')
 
@@ -87,14 +87,14 @@ example_table <- function(top, rows, colour) {
 }
 Fig2A <- rbind(
   cbind(set = 'Union', example_table(6.35, list(c('TF', 'position', 'Cell', 'Source'), c('TF1', 'Chr1:1020-1030', 'A549', 'UM'),
-                                                c('TF2', 'Chr6:3024-3050', 'K562', 'Unibind'), rep('...', 4)), '#9c27b0')),
+                                                c('TF2', 'Chr6:3024-3050', 'K562', 'UniBind'), rep('...', 4)), '#9c27b0')),
   cbind(set = 'Intersection', example_table(3.2, list(c('TF', 'position', 'Cell', 'Source'), c('TF1', 'Chr1:1020-1030', 'A549', 'UM'),
-                                                       c('TF2', 'Chr1:1020-1030', 'K562', 'Unibind'), rep('...', 4)), '#1a1aff')))
+                                                       c('TF2', 'Chr1:1020-1030', 'K562', 'UniBind'), rep('...', 4)), '#1a1aff')))
 save_data(Fig2A[, .(set, row, col, label)], 'Figure2A', 'Figure2A_union_intersection_example.tsv')
 
 frames <- data.table(xmin = c(0.15, 6.35), xmax = c(5.35, 20.9), ymin = c(0.9, 0.1), ymax = c(5.8, 6.6), label = '', colour = 'black', size = 1, face = 'plain')
 titles <- data.table(x = c(2.75, 8.83, 8.83), y = c(5.15, 4.91, 1.76), label = c('Sources', 'Union\nTFBS', 'Intersection:\nA TFBS\nappears >1\ndatabase'))
-sources <- data.table(x = 2.75, y = seq(4.35, 1.5, length.out = 5), label = c('UM', 'Unibind', 'Factorbook', 'ENCODE footprint', 'RegulomeDB'))
+sources <- data.table(x = 2.75, y = seq(4.35, 1.5, length.out = 5), label = c('UM', 'UniBind', 'Factorbook', 'ENCODE footprint', 'RegulomeDB'))
 
 pA <- ggplot() +
   boxes(rbind(frames, Fig2A[, names(frames), with = FALSE])) +
@@ -189,7 +189,7 @@ Fig2G <- Fig2G[, .(tissue = Tissue, source = db_name[source], functional_recall 
 save_data(Fig2G, 'Figure2G', 'Figure2G_eQTL_GTEx_tissues.tsv')
 
 ##databases with a similar biological coverage share one piece of the broken y axis
-Fig2G[, band := factor(fcase(source == 'Union', 1, source %in% c('Factorbook', 'Intersection', 'RegulomeDB'), 2, source %in% c('UM', 'Unibind'), 3, default = 4))]
+Fig2G[, band := factor(fcase(source == 'Union', 1, source %in% c('Factorbook', 'Intersection', 'RegulomeDB'), 2, source %in% c('UM', 'UniBind'), 3, default = 4))]
 Fig2G[, source := factor(source, levels = names(col_db))]
 raincloud <- function(value, ylab) {
   half <- Fig2G[, {d <- density(get(value), adjust = 0.5, from = min(get(value)), to = max(get(value)))
@@ -243,7 +243,7 @@ evaluation_name <- c(enhancer = 'Enhancers', Promoters = 'Promoters', rE2G = 'rE
                      cCREs = 'cCREs', GWAS = 'GWAS', eQTLs = 'Mean eQTL', TE = 'TE', variance_CpGs = 'Variable CpGs',
                      Cookbook = 'Codebook ChIP-seq', GHT_SELEX = 'Codebook GHT-SELEX')
 Fig2I <- fread(paste0(ENR, 'regional_20bp_tile_enrichment_score_genome_bg.csv'))[evaluation != 'Blacklist']
-Fig2I <- Fig2I[, .(evaluation = factor(evaluation_name[evaluation], levels = evaluation_name), source, biological_coverage = sensitivity,
+Fig2I <- Fig2I[, .(evaluation = factor(evaluation_name[evaluation], levels = evaluation_name), source = sub('Unibind', 'UniBind', source), biological_coverage = sensitivity,
                    odds_ratio, log10_odds_ratio = log10(odds_ratio))][order(evaluation)]
 save_data(Fig2I, 'Figure2I', 'Figure2I_coverage_odds_ratio.tsv')
 

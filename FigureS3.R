@@ -10,7 +10,7 @@ DATA <- '/home/shitingl/code_part/Rscript_all/methyenrich_TFBSdatabase/TFBS_data
 FIG  <- '/data/shiting/paper_stuff/TFBS_database_tables_figures/figures/'
 TAB  <- '/nfs/value/data1/shiting/paper_stuff/methyenrich_tables_figures/temp_tables/'
 
-col_db <- c(UM = '#FF7D29', Unibind = '#FFC96F', Union = '#8B5DFF')
+col_db <- c(UM = '#FF7D29', UniBind = '#FFC96F', Union = '#8B5DFF')
 col_bl <- c('% of ENCODE blacklist overlapped' = '#f6b26a', '% of TFBS overlapped' = '#ff3e3e')
 
 BASE <- 34
@@ -36,7 +36,7 @@ read_overlap <- function(file, annotation = NULL) {
   setnames(d, grep('^Proportion_(?!TFBS)', names(d), value = TRUE, perl = TRUE), 'biological_coverage')
   setnames(d, 'Proportion_TFBS_overlap', 'functional_recall')
   if (is.null(annotation)) setnames(d, 1, 'annotation') else d[, annotation := annotation]
-  d[, .(annotation, source, functional_recall, biological_coverage)]
+  d[, .(annotation, source = sub('Unibind', 'UniBind', source), functional_recall, biological_coverage)]
 }
 
 ##bars sorted from low to high inside each annotation
@@ -124,7 +124,7 @@ save_panel(pS3D, 'FigureS3D_mm10_cCREs', W['D'], H['C'])
 #################
 
 FigS3E <- fread(paste0(TAB, 'Proportion_TFBS_overlap_blacklist_mm10.csv'))
-FigS3E <- FigS3E[, .(source, TFBS_overlapped = Proportion_TFBS_overlap, blacklist_overlapped = Proportion_blacklist_overlap)]
+FigS3E <- FigS3E[, .(source = sub('Unibind', 'UniBind', source), TFBS_overlapped = Proportion_TFBS_overlap, blacklist_overlapped = Proportion_blacklist_overlap)]
 save_data(FigS3E, 'FigureS3E', 'FigureS3E_mm10_ENCODE_blacklist.tsv')
 
 ##the TFBS proportion is drawn to the left on a 500 times enlarged scale

@@ -269,24 +269,19 @@ ref_G
 save_data(FigS1G, 'FigureS1G', 'FigureS1G_low_DHSIndex_TFs.tsv')
 save_data(ref_G, 'FigureS1G', 'FigureS1G_reference_lines.tsv')
 
-##0% in the middle: left half 0-30% inside the DHS Index (white stripes), right half 0-100% in repeats
+##0% in the middle: left half 0-30% inside the DHS Index (a white vertical line every 2.5%), right half 0-100% in repeats
 LMAX <- 0.3
 FigS1G[, group := factor(group, levels = names(col_cat))]
 FigS1G[, TF_f := factor(TF, levels = FigS1G[order(group, -frac_in_DHS), TF])]
 bars_G <- rbind(FigS1G[, .(TF_f, group, x = -frac_in_DHS / LMAX)], FigS1G[, .(TF_f, group, x = frac_in_repeat)])
 ref_G[, x := ifelse(side == 'Inside DHS Index', -value / LMAX, value)]
 nT <- nrow(FigS1G)
-DX <- 0.07; STEP <- 0.035; HW <- 0.35
-hatch <- rbindlist(lapply(seq_len(nT), function(k) {
-  i <- as.integer(FigS1G$TF_f[k]); xmin <- -FigS1G$frac_in_DHS[k] / LMAX; xmax <- 0
-  x0 <- seq(xmin - DX, xmax, by = STEP)
-  t0 <- pmax(0, (xmin - x0) / DX); t1 <- pmin(1, (xmax - x0) / DX); ok <- t1 > t0
-  data.table(x = x0[ok] + DX * t0[ok], y = i - HW + 2 * HW * t0[ok], xend = x0[ok] + DX * t1[ok], yend = i - HW + 2 * HW * t1[ok])
-}))
+HW <- 0.35; STEP <- 0.025
+lines_G <- FigS1G[, .(x = -seq(STEP, frac_in_DHS - 0.3 * STEP, by = STEP) / LMAX), by = TF_f][, y := as.integer(TF_f)]
 
 pS1G <- ggplot(bars_G, aes(x, TF_f, fill = group)) +
   geom_col(width = 2 * HW) +
-  geom_segment(data = hatch, aes(x = x, y = y, xend = xend, yend = yend), inherit.aes = FALSE, colour = 'white', linewidth = 0.7) +
+  geom_segment(data = lines_G, aes(x = x, xend = x, y = y - HW, yend = y + HW), inherit.aes = FALSE, colour = 'white', linewidth = 1.3) +
   annotate('segment', x = 0, xend = 0, y = 0.4, yend = nT + 0.6, linewidth = 1) +
   geom_segment(data = ref_G, aes(x = x, xend = x, y = 0.4, yend = nT + 0.6), inherit.aes = FALSE, linetype = 'dashed', colour = 'red', linewidth = 1.1) +
   geom_text(data = ref_G, aes(x = x, y = nT + 0.85, label = label), inherit.aes = FALSE, colour = 'red', size = TXT * 0.9, hjust = -0.06) +

@@ -18,7 +18,7 @@ VIS  <- '/data/shiting/paper_stuff/TFBS_database_tables_figures/file_for_vis/'
 genome_length <- c(hg38 = 3088286401, mm10 = 2652783500)
 main_chr <- list(hg38 = paste0('chr', c(1:22, 'X', 'Y')), mm10 = paste0('chr', c(1:19, 'X', 'Y')))
 
-col_TFBS <- c('Unibind' = '#FFC96F', 'UM' = '#FF7D29', 'Factorbook' = '#FEFFD2', 'ENCODE_footprint' = '#ACD793',
+col_TFBS <- c('UniBind' = '#FFC96F', 'UM' = '#FF7D29', 'Factorbook' = '#FEFFD2', 'ENCODE_footprint' = '#ACD793',
               'RegulomeDB' = '#5E9F5F', 'Intersection' = '#0D92F4', 'Union' = '#8B5DFF')
 col_eval <- readRDS(paste0(VIS, 'color_temp_eval.rds'))
 eval_label <- c(All_evaluation_regions = 'All evaluation regions', TE = 'TE', rE2G.enhancer = 'rE2G enhancer',
@@ -26,8 +26,8 @@ eval_label <- c(All_evaluation_regions = 'All evaluation regions', TE = 'TE', rE
                 Cookbook_chip.seq = 'Codebook ChIP-seq', H3K4me3 = 'H3K4me3', Blacklist = 'Blacklist',
                 Cookbook_GHT.SELEX = 'Codebook GHT-SELEX', GTEx_eQTL = 'GTEx eQTL', varied_CpGs = 'Variable CpGs',
                 GWAS_catelog = 'GWAS catalog')
-col_length <- c(Longest75 = '#00968f', Shortest25 = '#e34948', All = '#8B5DFF')
-length_label <- c(All = 'All', Longest75 = 'Longest 75%', Shortest25 = 'Shortest 25%')
+col_length <- c(Longest25 = '#00968f', Shortest75 = '#e34948', All = '#8B5DFF')
+length_label <- c(All = 'All', Longest25 = 'Longest 25%', Shortest75 = 'Shortest 75%')
 
 PANEL <- 8
 TXT <- 8
@@ -126,7 +126,7 @@ save_panel(pS2A, 'FigureS2A_hg38_evaluation_region_coverage')
 #################
 
 list_of_hg38 <- readRDS(paste0(CMP, 'list_of_hg38.rds'))
-names(list_of_hg38) <- c('Intersection', 'ENCODE_footprint', 'Factorbook', 'RegulomeDB', 'UM', 'Unibind', 'Union_long', 'Union')
+names(list_of_hg38) <- c('Intersection', 'ENCODE_footprint', 'Factorbook', 'RegulomeDB', 'UM', 'UniBind', 'Union_long', 'Union')
 tfbs_hg38 <- to_dt(list_of_hg38[names(list_of_hg38) != 'Union_long'])
 rm(list_of_hg38)
 
@@ -148,7 +148,7 @@ save_panel(pS2B, 'FigureS2B_hg38_TFBS_database_coverage')
 #################
 
 ##unique regions on chr1-22, X, Y (the Union definition of FigureS2G)
-FigS2C <- length_bins(tfbs_hg38, 'hg38', c('Union', 'Intersection', 'UM', 'ENCODE_footprint', 'Factorbook', 'Unibind', 'RegulomeDB'))
+FigS2C <- length_bins(tfbs_hg38, 'hg38', c('Union', 'Intersection', 'UM', 'ENCODE_footprint', 'Factorbook', 'UniBind', 'RegulomeDB'))
 unique(FigS2C[, .(database, n_regions)])
 save_data(FigS2C, 'FigureS2C', 'FigureS2C_hg38_TFBS_region_length_bins.tsv')
 
@@ -193,7 +193,7 @@ save_panel(pS2D, 'FigureS2D_mm10_evaluation_region_coverage')
 #################
 
 list_of_mm10 <- readRDS(paste0(CMP, 'list_of_mm10.rds'))
-names(list_of_mm10) <- c('UM', 'Unibind', 'Union')
+names(list_of_mm10) <- c('UM', 'UniBind', 'Union')
 ##the stored mm10 Union was reduced per strand; merge it ignoring strand, as the hg38 Union
 list_of_mm10$Union <- reduce(list_of_mm10$Union, ignore.strand = TRUE)
 tfbs_mm10 <- to_dt(list_of_mm10)
@@ -217,7 +217,7 @@ save_panel(pS2E, 'FigureS2E_mm10_TFBS_database_coverage')
 #################
 
 ##unique regions on chr1-19, X, Y (the Union definition of FigureS2G)
-FigS2F <-length_bins(tfbs_mm10, 'mm10', c('Union', 'UM', 'Unibind'))
+FigS2F <-length_bins(tfbs_mm10, 'mm10', c('Union', 'UM', 'UniBind'))
 unique(FigS2F[, .(database, n_regions)])
 save_data(FigS2F, 'FigureS2F', 'FigureS2F_mm10_TFBS_region_length_bins.tsv')
 
@@ -227,30 +227,33 @@ rm(tfbs_mm10)
 
 
 ###############
-####FigureS2G Union TFBSpedia length distribution, longest 75% vs shortest 25%
+####FigureS2G Union TFBSpedia length distribution, longest 25% vs shortest 75%
 ###############
 #################
 #### /home/shitingl/code_part/Rscript_all/methyenrich_TFBSdatabase/TFBS_database_create_validation/All_revision_part/reviewer1/17_union_length_SEdb.R
+#### /home/shitingl/code_part/Rscript_all/methyenrich_TFBSdatabase/TFBS_database_create_validation/All_revision_part/reviewer1/29_SEdb_length_split_25_50.R
 #### /home/shitingl/code_part/Rscript_all/methyenrich_TFBSdatabase/TFBS_database_create_validation/All_revision_part/reviewer1/21_response_figure2.R
 #################
 
-length_q <- fread(paste0(REV, 'Task7_Union_length_quantiles.tsv'))
-stopifnot(all(length_q$n_regions == c(FigS2C[database == 'Union', n_regions[1]], FigS2F[database == 'Union', n_regions[1]])))
+##cutoff = whole-bp length whose share of regions at or above it is closest to 25%
+length_cut <- fread(paste0(REV, 'Task7_Union_length_split_cutoffs.tsv'))[target_pct == 25]
+stopifnot(all(length_cut$total_regions == c(FigS2C[database == 'Union', n_regions[1]], FigS2F[database == 'Union', n_regions[1]])))
+length_cut
 FigS2G <- fread(paste0(REV, 'Task7_Union_width_counts.tsv'))
 FigS2G[, frac := N / sum(N), by = genome]
-FigS2G <- merge(FigS2G, length_q[, .(genome, cutoff_bp = longest75_cutoff_bp)], by = 'genome')
-FigS2G[, group := ifelse(width >= cutoff_bp, 'Longest75', 'Shortest25')]
+FigS2G <- merge(FigS2G, length_cut[, .(genome, cutoff_bp)], by = 'genome')
+FigS2G[, group := ifelse(width >= cutoff_bp, 'Longest25', 'Shortest75')]
 save_data(FigS2G, 'FigureS2G', 'FigureS2G_Union_width_counts.tsv')
-save_data(length_q, 'FigureS2G', 'FigureS2G_Union_length_quantiles.tsv')
+save_data(length_cut, 'FigureS2G', 'FigureS2G_Union_length_cutoffs.tsv')
 
 XMAX <- 100
-cut_lab <- length_q[, .(genome, cutoff_bp = longest75_cutoff_bp, y = FigS2G[, max(frac)] * 1.02, lab = sprintf('≥ %d bp', longest75_cutoff_bp))]
-pS2G <- ggplot(FigS2G[width <= XMAX], aes(width, frac, fill = factor(group, levels = c('Shortest25', 'Longest75')))) +
+cut_lab <- length_cut[, .(genome, cutoff_bp, y = FigS2G[, max(frac)] * 1.02, lab = sprintf('≥ %d bp', cutoff_bp))]
+pS2G <- ggplot(FigS2G[width <= XMAX], aes(width, frac, fill = factor(group, levels = c('Shortest75', 'Longest25')))) +
   geom_col(width = 0.85) +
   geom_vline(data = cut_lab, aes(xintercept = cutoff_bp - 0.5), linetype = 'dashed', linewidth = 1) +
   geom_text(data = cut_lab, aes(cutoff_bp + 1.5, y, label = lab), inherit.aes = FALSE, hjust = 0, vjust = 1, size = TXT) +
   facet_wrap(~ genome, ncol = 1) +
-  scale_fill_manual(values = col_length[c('Shortest25', 'Longest75')], labels = length_label[c('Shortest25', 'Longest75')], name = NULL) +
+  scale_fill_manual(values = col_length[c('Shortest75', 'Longest25')], labels = length_label[c('Shortest75', 'Longest25')], name = NULL) +
   scale_x_continuous(limits = c(0, XMAX + 1), breaks = seq(0, XMAX, 25), expand = c(0, 0)) +
   scale_y_continuous(labels = function(x) paste0(100 * x, '%'), expand = expansion(mult = c(0, 0.05))) +
   labs(x = 'Region length (bp)', y = 'TFBS regions') + th +
@@ -263,38 +266,41 @@ save_panel(pS2G, 'FigureS2G_Union_length_distribution')
 ####FigureS2H Union TFBSpedia enrichment in the SEs of each human SEdb sample
 ###############
 #################
-#### /home/shitingl/code_part/Rscript_all/methyenrich_TFBSdatabase/TFBS_database_create_validation/All_revision_part/reviewer1/17_union_length_SEdb.R
+#### /home/shitingl/code_part/Rscript_all/methyenrich_TFBSdatabase/TFBS_database_create_validation/All_revision_part/reviewer1/29_SEdb_length_split_25_50.R
 #### /home/shitingl/code_part/Rscript_all/methyenrich_TFBSdatabase/TFBS_database_create_validation/All_revision_part/reviewer1/21_response_figure2.R
 #################
 
 ##enrichment = (Union bp in the sample's SEs / the sample's SE bp) / (Union bp / non-gap genome bp)
-FigS2H <- fread(paste0(REV, 'Task7_SEdb_per_sample_enrichment.tsv'))
+enr_split <- fread(paste0(REV, 'Task7_SEdb_per_sample_enrichment_splits.tsv'))
+FigS2H <- enr_split[genome == 'hg38', .(sample, SE_bp, All_enrichment, Longest25_enrichment, Shortest75_enrichment)]
 stopifnot(nrow(FigS2H) == 3390)
 save_data(FigS2H, 'FigureS2H', 'FigureS2H_SEdb_per_sample_enrichment.tsv')
 
 enr_H <- melt(FigS2H, id.vars = 'sample', measure.vars = paste0(names(length_label), '_enrichment'), variable.name = 'set', value.name = 'enr')
 enr_H[, set := factor(length_label[sub('_enrichment', '', set)], levels = length_label)]
-p_H <- wp(FigS2H$Longest75_enrichment, FigS2H$Shortest25_enrichment)
-test_H <- data.table(panel = 'H', genome = 'hg38', group = 'All 3,390 human samples', n = nrow(FigS2H),
-  median_longest75 = median(FigS2H$Longest75_enrichment), median_shortest25 = median(FigS2H$Shortest25_enrichment),
-  samples_longest_gt_shortest = sum(FigS2H$Longest75_enrichment > FigS2H$Shortest25_enrichment), p = p_H, p_label = fmt_p(p_H))
+##paired tests: longest 25% vs shortest 75%, longest 25% vs all
+test_H <- rbindlist(lapply(c('Shortest75', 'All'), function(b) FigS2H[, .(panel = 'H', genome = 'hg38', group = 'All 3,390 human samples',
+  comparison = paste('Longest25 vs', b), n = .N, median_longest25 = median(Longest25_enrichment), median_other = median(get(paste0(b, '_enrichment'))),
+  samples_longest_gt_other = sum(Longest25_enrichment > get(paste0(b, '_enrichment'))),
+  p = wp(Longest25_enrichment, get(paste0(b, '_enrichment'))))]))
+test_H[, p_label := fmt_p(p)]
 test_H
 save_data(test_H, 'FigureS2H', 'FigureS2H_wilcoxon.tsv')
 
 ytop <- max(enr_H$enr)
-br <- data.table(x = 2, xend = 3, y = ytop + 0.25)
+br <- data.table(x = c(2, 1), xend = c(3, 2), y = ytop + c(0.3, 1.05), lab = test_H$p_label)
 pS2H <- ggplot(enr_H, aes(set, enr, fill = set)) +
   geom_hline(yintercept = 1, linetype = 'dashed', linewidth = 1) +
   geom_violin(width = 0.85, colour = NA, scale = 'width') +
   geom_boxplot(width = 0.18, outlier.shape = NA, fill = 'white', linewidth = 0.9) +
   geom_segment(data = br, aes(x = x, xend = xend, y = y, yend = y), inherit.aes = FALSE, linewidth = 1) +
-  geom_segment(data = br, aes(x = x, xend = x, y = y, yend = y - 0.1), inherit.aes = FALSE, linewidth = 1) +
-  geom_segment(data = br, aes(x = xend, xend = xend, y = y, yend = y - 0.1), inherit.aes = FALSE, linewidth = 1) +
-  annotate('text', x = 2.5, y = br$y + 0.06, label = fmt_p(p_H), size = TXT, vjust = 0) +
+  geom_segment(data = br, aes(x = x, xend = x, y = y, yend = y - 0.12), inherit.aes = FALSE, linewidth = 1) +
+  geom_segment(data = br, aes(x = xend, xend = xend, y = y, yend = y - 0.12), inherit.aes = FALSE, linewidth = 1) +
+  geom_text(data = br, aes(x = (x + xend) / 2, y = y + 0.08, label = lab), inherit.aes = FALSE, size = TXT, vjust = 0) +
   scale_fill_manual(values = setNames(col_length[names(length_label)], length_label), guide = 'none') +
   scale_x_discrete(labels = function(x) sub(' ', '\n', x)) +
-  scale_y_continuous(breaks = 0:4) +
-  coord_cartesian(ylim = c(0, ytop + 0.75)) +
+  scale_y_continuous(breaks = 0:5) +
+  coord_cartesian(ylim = c(0, ytop + 1.65)) +
   labs(x = NULL, y = 'Enrichment in sample SEs\n(observed / expected bp)') + th
 save_panel(pS2H, 'FigureS2H_SEdb_per_sample_enrichment')
 
@@ -303,30 +309,34 @@ save_panel(pS2H, 'FigureS2H_SEdb_per_sample_enrichment')
 ####FigureS2I Union TFBSpedia enrichment in the SEs of example cell types
 ###############
 #################
-#### /home/shitingl/code_part/Rscript_all/methyenrich_TFBSdatabase/TFBS_database_create_validation/All_revision_part/reviewer1/18d_SEdb_top_cells_overlap.R
+#### /home/shitingl/code_part/Rscript_all/methyenrich_TFBSdatabase/TFBS_database_create_validation/All_revision_part/reviewer1/18c_select_SEdb_samples.R
+#### /home/shitingl/code_part/Rscript_all/methyenrich_TFBSdatabase/TFBS_database_create_validation/All_revision_part/reviewer1/29_SEdb_length_split_25_50.R
 #### /home/shitingl/code_part/Rscript_all/methyenrich_TFBSdatabase/TFBS_database_create_validation/All_revision_part/reviewer1/21_response_figure2.R
 #################
 
+##SEdb samples of example cell types among the best-studied TFBSpedia cell types
 EXAMPLES <- c('K562', 'HepG2', 'HEK293', 'ES cells', 'BMDM', 'Liver')
-FigS2I <- fread(paste0(REV, 'Task7_SEdb_top_cells_per_sample.tsv'))[cell_type %in% EXAMPLES]
-stopifnot(setequal(unique(FigS2I$cell_type), EXAMPLES))
+FigS2I <- merge(fread(paste0(REV, 'Task7_SEdb_top_cell_samples.tsv'))[cell_type %in% EXAMPLES, .(genome, cell_type, sample)],
+                enr_split[, .(genome, sample, SE_bp, All_enrichment, Longest25_enrichment, Shortest75_enrichment)], by = c('genome', 'sample'))
+stopifnot(setequal(unique(FigS2I$cell_type), EXAMPLES), !anyNA(FigS2I$Longest25_enrichment))
 save_data(FigS2I, 'FigureS2I', 'FigureS2I_SEdb_cell_type_per_sample_enrichment.tsv')
 
-enr_I <- melt(FigS2I, id.vars = c('genome', 'cell_type', 'sample'), measure.vars = c('Longest75_enrichment', 'Shortest25_enrichment'),
+enr_I <- melt(FigS2I, id.vars = c('genome', 'cell_type', 'sample'), measure.vars = c('Longest25_enrichment', 'Shortest75_enrichment'),
               variable.name = 'set', value.name = 'enr')
-enr_I[, `:=`(set = factor(sub('_enrichment', '', set), levels = c('Longest75', 'Shortest25')), cell_type = factor(cell_type, levels = EXAMPLES))]
-test_I <- FigS2I[, .(panel = 'I', genome = genome[1], n = .N, median_longest75 = median(Longest75_enrichment),
-                     median_shortest25 = median(Shortest25_enrichment),
-                     samples_longest_gt_shortest = sum(Longest75_enrichment > Shortest25_enrichment),
-                     p = wp(Longest75_enrichment, Shortest25_enrichment)), by = .(group = cell_type)]
+enr_I[, `:=`(set = factor(sub('_enrichment', '', set), levels = c('Longest25', 'Shortest75')), cell_type = factor(cell_type, levels = EXAMPLES))]
+test_I <- FigS2I[, .(panel = 'I', genome = genome[1], n = .N, median_longest25 = median(Longest25_enrichment),
+                     median_shortest75 = median(Shortest75_enrichment),
+                     samples_longest_gt_shortest = sum(Longest25_enrichment > Shortest75_enrichment),
+                     p = wp(Longest25_enrichment, Shortest75_enrichment)), by = .(group = cell_type)]
 test_I[, p_label := fmt_p(p)]
 test_I
 save_data(test_I, 'FigureS2I', 'FigureS2I_wilcoxon.tsv')
 
-##violin outline from samples <= YMAX (2 samples above are still in the boxes and tests)
-YMAX <- 6
+##violin outline from samples <= YMAX (samples above are still in the boxes and tests)
+YMAX <- 8
+enr_I[enr > YMAX, .N, by = .(cell_type, set)]
 DX <- 0.2
-YB <- YMAX + 0.4
+YB <- YMAX + 0.5
 pos <- function(ct, g) match(as.character(ct), EXAMPLES[EXAMPLES %in% unique(FigS2I[genome == g, cell_type])])
 p_lab <- test_I[, .(genome, cell_type = group, lab = p_label)]
 p_lab[, x := pos(cell_type, genome[1]), by = genome]
@@ -336,13 +346,13 @@ pS2I <- ggplot(enr_I, aes(cell_type, enr, fill = set)) +
   geom_boxplot(aes(group = interaction(cell_type, set)), position = position_dodge(0.8), width = 0.12,
                outlier.shape = NA, fill = 'white', linewidth = 0.7) +
   geom_segment(data = p_lab, aes(x = x - DX, xend = x + DX, y = YB, yend = YB), inherit.aes = FALSE, linewidth = 1) +
-  geom_segment(data = p_lab, aes(x = x - DX, xend = x - DX, y = YB, yend = YB - 0.2), inherit.aes = FALSE, linewidth = 1) +
-  geom_segment(data = p_lab, aes(x = x + DX, xend = x + DX, y = YB, yend = YB - 0.2), inherit.aes = FALSE, linewidth = 1) +
-  geom_text(data = p_lab, aes(x, YB + 0.15, label = lab), inherit.aes = FALSE, size = TXT * 0.75, vjust = 0) +
+  geom_segment(data = p_lab, aes(x = x - DX, xend = x - DX, y = YB, yend = YB - 0.27), inherit.aes = FALSE, linewidth = 1) +
+  geom_segment(data = p_lab, aes(x = x + DX, xend = x + DX, y = YB, yend = YB - 0.27), inherit.aes = FALSE, linewidth = 1) +
+  geom_text(data = p_lab, aes(x, YB + 0.2, label = lab), inherit.aes = FALSE, size = TXT * 0.75, vjust = 0) +
   facet_grid(. ~ genome, scales = 'free_x', space = 'free_x') +
   scale_y_continuous(breaks = seq(0, YMAX, 2)) +
-  coord_cartesian(ylim = c(0, YB + 1.0)) +
-  scale_fill_manual(values = col_length[c('Longest75', 'Shortest25')], labels = length_label[c('Longest75', 'Shortest25')], name = NULL) +
+  coord_cartesian(ylim = c(0, YB + 1.3)) +
+  scale_fill_manual(values = col_length[c('Longest25', 'Shortest75')], labels = length_label[c('Longest25', 'Shortest75')], name = NULL) +
   labs(x = NULL, y = 'Enrichment in sample SEs\n(observed / expected bp)') + th +
   theme(legend.position = 'bottom', legend.text = element_text(size = 22), legend.key.size = unit(1.4, 'lines'),
         legend.margin = margin(0, 0, 0, 0), axis.text.x = element_text(size = 24, angle = 30, hjust = 1))

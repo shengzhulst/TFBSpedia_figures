@@ -13,9 +13,9 @@ TAB  <- '/nfs/value/data1/shiting/paper_stuff/methyenrich_tables_figures/temp_ta
 ENR  <- '/nfs/value/data1/shiting/methy_enrich_chip_WGBS_preprocessing/TFBSpedia_add_on/enrichment_score/'
 
 col_db  <- c(ENCODE_footprint = '#ACD793', Factorbook = '#FEFFD2', Intersection = '#0D92F4', RegulomeDB = '#5E9F5F',
-             UM = '#FF7D29', Unibind = '#FFC96F', Union = '#8B5DFF')
+             UM = '#FF7D29', UniBind = '#FFC96F', Union = '#8B5DFF')
 db_name <- c(conserve = 'Intersection', ENCODE_footprint = 'ENCODE_footprint', factorbook = 'Factorbook', regulomeDB = 'RegulomeDB',
-             UM = 'UM', Unibind = 'Unibind', Union = 'Union')
+             UM = 'UM', Unibind = 'UniBind', Union = 'Union')
 evaluation_name <- c(cCREs = 'cCREs', enhancer = 'Enhancers', H3K27ac = 'H3K27ac', H3K4me1 = 'H3K4me1', H3K4me3 = 'H3K4me3', Promoters = 'Promoters',
                      rE2G = 'rE2G', Cookbook_chip_seq = 'Codebook\nChIP', GHT_SELEX = 'Codebook\nGHT', TE = 'TE',
                      Blacklist = 'Blacklist', GWAS = 'GWAS', variance_CpGs = 'Variable CpGs', eQTLs = 'eQTLs')
@@ -43,7 +43,7 @@ save_data <- function(d, panel, name) {
 overlap <- fread(paste0(TAB, 'new_TFBS_overlap_proportion.csv'))[!grepl('Union_long', source)]
 overlap[, `:=`(source = db_name[source], evaluation = evaluation_name[sub('eQTLsr', 'eQTLs', evaluation)])]
 odds <- fread(paste0(ENR, 'single_bp_enrichment_score_genome_bg.csv'))
-odds[, evaluation := evaluation_name[sub('^Cookbook$', 'Cookbook_chip_seq', evaluation)]]
+odds[, `:=`(source = sub('Unibind', 'UniBind', source), evaluation = evaluation_name[sub('^Cookbook$', 'Cookbook_chip_seq', evaluation)])]
 value <- rbind(melt(overlap[, .(evaluation, source, dice = Dice_coefficience, coverage = sensitivity, recall = specificity)],
                     id.vars = c('evaluation', 'source'), variable.name = 'metric'),
                odds[, .(evaluation, source, metric = 'odds', value = odds_ratio)])
